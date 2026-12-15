@@ -261,10 +261,10 @@ def build(photo: Path | None, mask_path: Path | None, crop, out_dir: Path) -> di
         parts += [
             "</g></g>",
             text(48, 526, "MIGUEL ALVARES VITORINO", 23, palette["ink"], 700),
-            text(48, 551, "Full-Stack Developer | Frontend &amp; Web", 15, palette["muted"]),
+            text(48, 551, "fullstack", 15, palette["muted"]),
             text(490, 111, "$ whoami", 19, palette["accent"]),
             text(490, 149, "Miguel Alvares Vitorino", 32, palette["ink"], 700),
-            text(490, 180, "Full-Stack Developer | Frontend &amp; Web", 20, palette["muted"]),
+            text(490, 180, "fullstack", 20, palette["muted"]),
             text(490, 218, "Franca, Brasil  /  Ensino Médio Completo", 17, palette["muted"]),
             text(490, 259, "$ stack --list", 19, palette["accent"]),
         ]

@@ -13,6 +13,20 @@
     <img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-FFFFFF?style=for-the-badge&logo=linkedin&logoColor=087C72">
   </picture>
 </a>
+<a href="https://www.instagram.com/alvaresvt/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Instagram-0A101F?style=for-the-badge&logo=instagram&logoColor=68E3CE">
+    <source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/Instagram-FFFFFF?style=for-the-badge&logo=instagram&logoColor=087C72">
+    <img alt="Instagram" src="https://img.shields.io/badge/Instagram-FFFFFF?style=for-the-badge&logo=instagram&logoColor=087C72">
+  </picture>
+</a>
+<a href="mailto:miguelalvaresdev@gmail.com">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Email-0A101F?style=for-the-badge&logo=gmail&logoColor=68E3CE">
+    <source media="(prefers-color-scheme: light)" srcset="https://img.shields.io/badge/Email-FFFFFF?style=for-the-badge&logo=gmail&logoColor=087C72">
+    <img alt="miguelalvaresdev@gmail.com" src="https://img.shields.io/badge/Email-FFFFFF?style=for-the-badge&logo=gmail&logoColor=087C72">
+  </picture>
+</a>
 
 </div>
 
