@@ -1,28 +1,55 @@
 name: Generate banners
 on:
+  schedule:
+    - cron: '17 6 * * *'
   workflow_dispatch:
+    inputs:
+      force:
+        description: Regenerar os banners mesmo se a foto não mudou
+        type: boolean
+        default: false
+      photo_source:
+        description: Fonte da fotografia
+        type: choice
+        options:
+          - github
+          - local
+        default: github
 permissions:
   contents: write
+concurrency:
+  group: profile-banner
+  cancel-in-progress: false
 jobs:
   banner:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: photo
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BANNER_SOURCE: ${{ github.event_name == 'workflow_dispatch' && inputs.photo_source || 'github' }}
+          BANNER_FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force || 'false' }}
+        run: python3 scripts/sync_portrait.py decide
       - uses: actions/setup-python@v5
+        if: steps.photo.outputs.changed == 'true'
         with:
           python-version: '3.12'
-      - run: pip install -r requirements.txt
-      - run: |
-          if [ ! -f assets/portrait.jpg ]; then
-            curl --fail --location --retry 3 'https://avatars.githubusercontent.com/u/178334620?s=1024&v=4' -o /tmp/portrait.jpg
-            python scripts/banner.py --photo /tmp/portrait.jpg
-          elif [ -f assets/portrait-mask.png ]; then
-            python scripts/banner.py --photo assets/portrait.jpg --mask assets/portrait-mask.png
-          else
-            python scripts/banner.py --photo assets/portrait.jpg
-          fi
-      - run: |
+      - if: steps.photo.outputs.changed == 'true'
+        run: python -m pip install -r requirements.txt
+      - if: steps.photo.outputs.changed == 'true'
+        run: python scripts/sync_portrait.py generate
+      - if: steps.photo.outputs.changed == 'true'
+        run: |
           git config user.name github-actions[bot]
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add assets/dark.svg assets/light.svg
-          git diff --cached --quiet || (git commit -m 'chore: regenerate profile banners' && git push)
+          git add assets/dark.svg assets/light.svg assets/portrait.sha256
+          if git diff --cached --quiet; then
+            echo "Sem alterações para commit"
+            exit 0
+          fi
+          git commit -m 'chore: regenerate profile banners'
+          git pull --rebase origin main
+          git push

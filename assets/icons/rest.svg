@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="116" height="84" viewBox="0 0 116 84" role="img">
+<!-- Original semantic mark, not a brand logo -->
+<title>REST APIs</title>
+<style>
+  .chip { fill: #FFFFFF; stroke: #D4DFEA; }
+  .mark { fill: #087C72; }
+  .label { fill: #18283B; }
+  @media (prefers-color-scheme: dark) {
+    .chip { fill: #101A2B; stroke: #263750; }
+    .mark { fill: #68E3CE; }
+    .label { fill: #E5EEF8; }
+  }
+</style>
+<rect class="chip" x="34" y="4" width="48" height="48" rx="12" stroke-width="1"/>
+<g class="mark" transform="translate(42 12) scale(1.3333)"><path d="M8 4 3.5 12 8 20h2.4L5.9 12 10.4 4z"/><path d="M16 4l4.5 8L16 20h-2.4l4.5-8L13.6 4z"/><path d="M13.6 4.2 11 19.8h2.2L15.8 4.2z"/></g>
+<text class="label" x="58" y="74" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">REST APIs</text>
+</svg>

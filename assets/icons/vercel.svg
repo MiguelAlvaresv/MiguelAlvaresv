@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="116" height="84" viewBox="0 0 116 84" role="img">
+<!-- Simple Icons (CC0) -->
+<title>Vercel</title>
+<style>
+  .chip { fill: #FFFFFF; stroke: #D4DFEA; }
+  .mark { fill: #000000; }
+  .label { fill: #18283B; }
+  @media (prefers-color-scheme: dark) {
+    .chip { fill: #101A2B; stroke: #263750; }
+    .mark { fill: #E5EEF8; }
+    .label { fill: #E5EEF8; }
+  }
+</style>
+<rect class="chip" x="34" y="4" width="48" height="48" rx="12" stroke-width="1"/>
+<g class="mark" transform="translate(42 12) scale(1.3333)"><path d="m12 1.608 12 20.784H0Z"/></g>
+<text class="label" x="58" y="74" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">Vercel</text>
+</svg>

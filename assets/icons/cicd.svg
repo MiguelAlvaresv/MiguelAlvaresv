@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="116" height="84" viewBox="0 0 116 84" role="img">
+<!-- Original semantic mark, not a brand logo -->
+<title>CI/CD</title>
+<style>
+  .chip { fill: #FFFFFF; stroke: #D4DFEA; }
+  .mark { fill: #087C72; }
+  .label { fill: #18283B; }
+  @media (prefers-color-scheme: dark) {
+    .chip { fill: #101A2B; stroke: #263750; }
+    .mark { fill: #68E3CE; }
+    .label { fill: #E5EEF8; }
+  }
+</style>
+<rect class="chip" x="34" y="4" width="48" height="48" rx="12" stroke-width="1"/>
+<g class="mark" transform="translate(42 12) scale(1.3333)"><path d="M2.8 12a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0z"/><path d="M9.8 12a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0z"/><path d="M16.8 12a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0z"/><path d="M7.2 10.8h2.6v2.4H7.2zM14.2 10.8h2.6v2.4h-2.6z"/></g>
+<text class="label" x="58" y="74" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">CI/CD</text>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="116" height="84" viewBox="0 0 116 84" role="img">
+<!-- Original semantic mark, not a brand logo -->
+<title>SQL</title>
+<style>
+  .chip { fill: #FFFFFF; stroke: #D4DFEA; }
+  .mark { fill: #087C72; }
+  .label { fill: #18283B; }
+  @media (prefers-color-scheme: dark) {
+    .chip { fill: #101A2B; stroke: #263750; }
+    .mark { fill: #68E3CE; }
+    .label { fill: #E5EEF8; }
+  }
+</style>
+<rect class="chip" x="34" y="4" width="48" height="48" rx="12" stroke-width="1"/>
+<g class="mark" transform="translate(42 12) scale(1.3333)"><path d="M3 3h18v3H3zm0 7.5h18v3H3zM3 18h18v3H3z"/><path d="M3 3h3v18H3zm7.5 0h3v18h-3zM18 3h3v18h-3z"/></g>
+<text class="label" x="58" y="74" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">SQL</text>
+</svg>

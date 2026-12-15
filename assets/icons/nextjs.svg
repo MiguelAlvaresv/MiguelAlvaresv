@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="116" height="84" viewBox="0 0 116 84" role="img">
+<!-- Simple Icons (CC0) -->
+<title>Next.js</title>
+<style>
+  .chip { fill: #FFFFFF; stroke: #D4DFEA; }
+  .mark { fill: #000000; }
+  .label { fill: #18283B; }
+  @media (prefers-color-scheme: dark) {
+    .chip { fill: #101A2B; stroke: #263750; }
+    .mark { fill: #E5EEF8; }
+    .label { fill: #E5EEF8; }
+  }
+</style>
+<rect class="chip" x="34" y="4" width="48" height="48" rx="12" stroke-width="1"/>
+<g class="mark" transform="translate(42 12) scale(1.3333)"><path d="M18.665 21.978C16.758 23.255 14.465 24 12 24 5.377 24 0 18.623 0 12S5.377 0 12 0s12 5.377 12 12c0 3.583-1.574 6.801-4.067 9.001L9.219 7.2H7.2v9.596h1.615V9.251l9.85 12.727Zm-3.332-8.533 1.6 2.061V7.2h-1.6v6.245Z"/></g>
+<text class="label" x="58" y="74" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">Next.js</text>
+</svg>

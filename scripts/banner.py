@@ -1,86 +1,310 @@
+"""Animated profile banners. Portrait processing parameters are fixed.
+
+Grid 300×340, serpentine Floyd–Steinberg, contrast 1.3, autocontrast cutoff 1,
+UnsharpMask radius 3 percent 140. Dots are SVG paths with crispEdges.
+"""
+from __future__ import annotations
+
+import argparse
+import io
+import os
+import xml.etree.ElementTree as ET
 from pathlib import Path
-import argparse, io, random, math
-import numpy as np
-from PIL import Image, ImageOps, ImageEnhance, ImageFilter, ImageDraw, ImageFont
-from scipy.optimize import linear_sum_assignment
+
 import cairosvg
 import cv2
-ROOT=Path(__file__).resolve().parents[1]; A=ROOT/'assets'; W,H=300,340
-p=argparse.ArgumentParser(); p.add_argument('--photo',type=Path); p.add_argument('--mask',type=Path); p.add_argument('--crop',nargs=4,type=int); args=p.parse_args()
+import numpy as np
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
+from scipy.optimize import linear_sum_assignment
 
-def dither(im):
-    a=np.asarray(im,dtype=float).copy()/255; out=np.zeros_like(a,dtype=bool)
-    for y in range(H):
-        s=1 if y%2==0 else -1
-        for x in (range(W) if s==1 else range(W-1,-1,-1)):
-            v=a[y,x]; q=v>=.5; out[y,x]=q; e=v-int(q)
-            for dx,dy,k in [(s,0,7),(-s,1,3),(0,1,5),(s,1,1)]:
-                if 0<=x+dx<W and y+dy<H:a[y+dy,x+dx]+=e*k/16
+from theme import THEMES
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "assets"
+GRID_W, GRID_H = 300, 340
+BANNER_W, BANNER_H = 1180, 610
+PARTICLES = 750
+BANDS = 94
+INTRO_GROUPS = 60
+INTRO_SECONDS = 3.2
+CYCLE = 14.2
+# Hold and transition marks inside the repeating cycle. The intro runs once, before it.
+CYCLE_MARKS = (0, 3, 4.3, 6.3, 7.6, 9.6, 10.9, 12.9, 14.2)
+# Portrait band opacity: visible, fade out, hidden, fade back. Matches 3s / 4.3s / 12.9s / 14.2s.
+BAND_KEYS = "0;0.2112676;0.3028169;0.9084507;1"
+FONT_CANDIDATES = (
+    "DejaVuSansMono-Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf",
+)
+# Inset chosen by rasterizing the portrait at the width GitHub uses for an 1180px
+# banner in a ~900px column. A full 1×1 cell still forms runs up to ~85px.
+# A 0.70 mark with crispEdges keeps every source point and limits connected
+# runs to a few pixels, so the shirt no longer reads as horizontal rules.
+DOT_MARK = 0.70
+DOT_ORIGIN = (1 - DOT_MARK) / 2
+
+
+def load_font(size: int) -> ImageFont.ImageFont:
+    for candidate in FONT_CANDIDATES:
+        try:
+            return ImageFont.truetype(candidate, size)
+        except OSError:
+            continue
+    raise OSError("DejaVu Sans Mono Bold was not found")
+
+
+def dither(image: Image.Image) -> np.ndarray:
+    values = np.asarray(image, dtype=float).copy() / 255
+    out = np.zeros_like(values, dtype=bool)
+    for y in range(GRID_H):
+        step = 1 if y % 2 == 0 else -1
+        columns = range(GRID_W) if step == 1 else range(GRID_W - 1, -1, -1)
+        for x in columns:
+            level = values[y, x]
+            black = level >= 0.5
+            out[y, x] = black
+            error = level - int(black)
+            for dx, dy, weight in ((step, 0, 7), (-step, 1, 3), (0, 1, 5), (step, 1, 1)):
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < GRID_W and ny < GRID_H:
+                    values[ny, nx] += error * weight / 16
     return out
 
-def portrait():
-    if not args.photo:return None,None
-    im=ImageOps.exif_transpose(Image.open(args.photo)).convert('RGB'); box=tuple(args.crop) if args.crop else None
-    if box:im=im.crop(box)
-    im=ImageOps.fit(im,(W,H),centering=(.5,.42)); rgb=np.asarray(im)
-    if args.mask:
-        mask=Image.open(args.mask).convert('L'); mask=mask.crop(box) if box else mask; mask=np.asarray(ImageOps.fit(mask,(W,H),centering=(.5,.42)))>127
+
+def portrait_masks(photo: Path | None, mask_path: Path | None, crop: tuple[int, int, int, int] | None):
+    if photo is None:
+        return None, None
+    image = ImageOps.exif_transpose(Image.open(photo)).convert("RGB")
+    if crop:
+        image = image.crop(crop)
+    image = ImageOps.fit(image, (GRID_W, GRID_H), centering=(0.5, 0.42))
+    rgb = np.asarray(image)
+    if mask_path:
+        mask_image = Image.open(mask_path).convert("L")
+        if crop:
+            mask_image = mask_image.crop(crop)
+        mask = np.asarray(ImageOps.fit(mask_image, (GRID_W, GRID_H), centering=(0.5, 0.42))) > 127
     else:
-        m=np.zeros((H,W),np.uint8); cv2.grabCut(rgb,m,(9,4,W-18,H-5),np.zeros((1,65),np.float64),np.zeros((1,65),np.float64),5,cv2.GC_INIT_WITH_RECT); mask=(m==1)|(m==3)
-    gray=ImageOps.autocontrast(ImageOps.grayscale(im),cutoff=1); gray=ImageEnhance.Contrast(gray).enhance(1.3).filter(ImageFilter.UnsharpMask(radius=3,percent=140))
-    return dither(gray)&mask,dither(ImageOps.invert(gray))&mask
+        grab = np.zeros((GRID_H, GRID_W), np.uint8)
+        background = np.zeros((1, 65), np.float64)
+        foreground = np.zeros((1, 65), np.float64)
+        cv2.grabCut(rgb, grab, (9, 4, GRID_W - 18, GRID_H - 5), background, foreground, 5, cv2.GC_INIT_WITH_RECT)
+        mask = (grab == 1) | (grab == 3)
+    gray = ImageOps.autocontrast(ImageOps.grayscale(image), cutoff=1)
+    gray = ImageEnhance.Contrast(gray).enhance(1.3).filter(ImageFilter.UnsharpMask(radius=3, percent=140))
+    dark_dots = dither(gray) & mask
+    light_dots = dither(ImageOps.invert(gray)) & mask
+    return dark_dots, light_dots
 
-def logo(name):
-    if name=='glyph':
-        im=Image.new('L',(240,240)); d=ImageDraw.Draw(im); font=ImageFont.truetype('DejaVuSansMono-Bold.ttf',230); d.text((120,120),'>',font=font,fill=255,anchor='mm'); a=np.asarray(im)>100
+
+def logo_points(name: str) -> np.ndarray:
+    if name == "glyph":
+        canvas = Image.new("L", (240, 240))
+        draw = ImageDraw.Draw(canvas)
+        draw.text((120, 120), ">", font=load_font(230), fill=255, anchor="mm")
+        alpha = np.asarray(canvas) > 100
     else:
-        im=Image.open(io.BytesIO(cairosvg.svg2png(url=str(A/'logos'/f'{name}.svg'),output_width=240,output_height=240))).convert('RGBA'); a=np.asarray(im)[:,:,3]>100
-    y,x=np.where(a); pts=np.column_stack([x+30,y+50]); rng=np.random.default_rng(42); return pts[rng.choice(len(pts),750,replace=False)]
+        png = cairosvg.svg2png(url=str(ASSETS / "logos" / f"{name}.svg"), output_width=240, output_height=240)
+        rendered = Image.open(io.BytesIO(png)).convert("RGBA")
+        alpha = np.asarray(rendered)[:, :, 3] > 100
+    y, x = np.where(alpha)
+    points = np.column_stack([x + 30, y + 50])
+    picker = np.random.default_rng(42)
+    return points[picker.choice(len(points), PARTICLES, replace=False)]
 
-def match(a,b):
-    _,j=linear_sum_assignment(((a[:,None,:]-b[None,:,:])**2).sum(2)); return b[j]
 
-def path(points):
-    rows={}
-    for x,y in points:rows.setdefault(int(y),[]).append(int(x))
-    chunks=[]
-    for y,xs in sorted(rows.items()):
-        xs=sorted(set(xs)); start=prev=xs[0]
-        for x in xs[1:]+[10000]:
-            if x!=prev+1:chunks.append(f'M{start} {y}h{prev-start+1}v1h-{prev-start+1}z');start=x
-            prev=x
-    return ''.join(chunks)
+def match(origin: np.ndarray, target: np.ndarray) -> np.ndarray:
+    cost = ((origin[:, None, :] - target[None, :, :]) ** 2).sum(2)
+    _, columns = linear_sum_assignment(cost)
+    return target[columns]
 
-portraits=portrait(); logos=[logo(n) for n in ['react','glyph','node']]; rng=np.random.default_rng(17)
-for theme,mask in zip(['dark','light'],portraits):
-    dark=theme=='dark'; bg,panel,ink,muted,line,accent=('#0A101F','#101A2B','#E5EEF8','#95A8BF','#263750','#68E3CE') if dark else ('#F5F8FC','#FFFFFF','#18283B','#52667B','#D4DFEA','#087C72')
-    # 3 + 3*2 + 4*1.3 = 14.2 seconds
-    if mask is not None:
-        yy,xx=np.where(mask); pts=np.column_stack([xx,yy]); start=pts[rng.choice(len(pts),750,replace=len(pts)<750)] if len(pts) else logos[0]; remaining=pts
-    else:start=logos[0];remaining=np.empty((0,2),int)
-    r=match(start,logos[0]); g=match(r,logos[1]); n=match(g,logos[2]); states=[start,start,r,r,g,g,n,n,start]; times=[0,3,4.3,6.3,7.6,9.6,10.9,12.9,14.2]; kt=';'.join(str(round(t/14.2,7)) for t in times)
-    parts=[f'<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="610" viewBox="0 0 1180 610" role="img" aria-label="Miguel Alvares Vitorino developer profile"><style>@media(prefers-reduced-motion:reduce){{.moving{{display:none}}.still{{display:inline}}}} .still{{display:none}} @media(prefers-reduced-motion:reduce){{.still{{display:inline}}}}</style><rect width="1180" height="610" rx="20" fill="{bg}"/><rect x="12" y="12" width="1156" height="586" rx="15" fill="none" stroke="{line}"/><path d="M12 65H1168" stroke="{line}"/>']
-    for i,c in enumerate(['#F87171','#FBBF24','#34D399']):parts.append(f'<circle cx="{38+i*22}" cy="39" r="5" fill="{c}"/>')
-    def text(x,y,t,size=19,color=ink,weight=400):return f'<text x="{x}" y="{y}" font-family="ui-monospace,Consolas,monospace" font-size="{size}" font-weight="{weight}" fill="{color}">{t}</text>'
-    parts += [text(110,45,'profile.sh -live',17,muted),text(1010,45,'● ONLINE',15,accent),f'<rect x="30" y="85" width="425" height="493" rx="12" fill="{panel}" stroke="{line}"/><rect x="65" y="103" width="355" height="391" rx="7" fill="none" stroke="{line}"/>',f'<g transform="translate(79 112) scale(1.09)" fill="{accent}" shape-rendering="crispEdges">']
-    if len(remaining):
-        # random interleaving 60 intro cohorts, independent 94 spatial drift bands
-        order=rng.permutation(len(remaining)); groups=np.empty(len(remaining),int);groups[order]=np.arange(len(remaining))%60
-        bands=(remaining[:,1]*94//H).clip(0,93)
+
+def dot_path(points: np.ndarray) -> str:
+    """One inset square per lit pixel. Neighbors do not share an edge."""
+    if len(points) == 0:
+        return ""
+    mark = f"{DOT_MARK:.2f}".rstrip("0").rstrip(".")
+    xs = points[:, 0].astype(int)
+    ys = points[:, 1].astype(int)
+    return "".join(f"M{x + DOT_ORIGIN:.2f} {y + DOT_ORIGIN:.2f}h{mark}v{mark}h-{mark}z" for x, y in zip(xs, ys))
+
+
+def text(x, y, value, size=19, color="#E5EEF8", weight=400) -> str:
+    return (
+        f'<text x="{x}" y="{y}" font-family="ui-monospace,Consolas,monospace" '
+        f'font-size="{size}" font-weight="{weight}" fill="{color}">{value}</text>'
+    )
+
+
+def validate_banner(path: Path) -> None:
+    tree = ET.parse(path)
+    root = tree.getroot()
+    if not root.tag.endswith("svg"):
+        raise ValueError(f"{path.name} is not an SVG")
+    if root.get("width") != str(BANNER_W) or root.get("height") != str(BANNER_H):
+        raise ValueError(f"{path.name} must be {BANNER_W}×{BANNER_H}")
+    if root.get("viewBox") != f"0 0 {BANNER_W} {BANNER_H}":
+        raise ValueError(f"{path.name} viewBox mismatch")
+    if path.stat().st_size < 50_000:
+        raise ValueError(f"{path.name} is unexpectedly small")
+
+
+def build(photo: Path | None, mask_path: Path | None, crop, out_dir: Path) -> dict:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    portraits = portrait_masks(photo, mask_path, crop)
+    logos = [logo_points(name) for name in ("react", "glyph", "node")]
+    rng = np.random.default_rng(17)
+    counts = {}
+    # Portrait marks stay inset. Traveling particles stay at 1.5px so the
+    # logos remain readable once the banner is scaled to the profile column.
+    offset, size = 0.0, 1.5
+    # Integer placement. A fractional scale with crispEdges snaps thin rows into stripes.
+    origin_x = 65 + (355 - GRID_W) // 2
+    origin_y = 103 + (391 - GRID_H) // 2
+    for theme_name, mask in zip(("dark", "light"), portraits):
+        palette = THEMES[theme_name]
+        if mask is not None:
+            yy, xx = np.where(mask)
+            points = np.column_stack([xx, yy])
+            if len(points) == 0:
+                raise ValueError(f"{theme_name} portrait produced no dots")
+            choice = rng.choice(len(points), PARTICLES, replace=len(points) < PARTICLES)
+            start = points[choice]
+            remaining = points
+        else:
+            start = logos[0]
+            remaining = np.empty((0, 2), int)
+        react = match(start, logos[0])
+        glyph = match(react, logos[1])
+        node = match(glyph, logos[2])
+        states = [start, start, react, react, glyph, glyph, node, node, start]
+        key_times = ";".join(str(round(mark / CYCLE, 7)) for mark in CYCLE_MARKS)
+        parts = [
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{BANNER_W}" height="{BANNER_H}" '
+            f'viewBox="0 0 {BANNER_W} {BANNER_H}" role="img" '
+            f'aria-label="Miguel Alvares Vitorino developer profile">',
+            "<style>"
+            ".still{display:none}"
+            "@media(prefers-reduced-motion:reduce){.moving{display:none}.still{display:inline}}"
+            "</style>",
+            f'<rect width="{BANNER_W}" height="{BANNER_H}" rx="20" fill="{palette["bg"]}"/>',
+            f'<rect x="12" y="12" width="1156" height="586" rx="15" fill="none" stroke="{palette["line"]}"/>',
+            f'<path d="M12 65H1168" stroke="{palette["line"]}"/>',
+        ]
+        for index, color in enumerate(("#F87171", "#FBBF24", "#34D399")):
+            parts.append(f'<circle cx="{38 + index * 22}" cy="39" r="5" fill="{color}"/>')
+        parts += [
+            text(110, 45, "profile.sh -live", 17, palette["muted"]),
+            text(1010, 45, "● ONLINE", 15, palette["accent"]),
+            f'<rect x="30" y="85" width="425" height="493" rx="12" fill="{palette["surface"]}" stroke="{palette["line"]}"/>',
+            f'<rect x="65" y="103" width="355" height="391" rx="7" fill="none" stroke="{palette["line"]}"/>',
+            f'<g transform="translate({origin_x} {origin_y})" fill="{palette["accent"]}" shape-rendering="crispEdges">',
+        ]
+        if len(remaining):
+            order = rng.permutation(len(remaining))
+            groups = np.empty(len(remaining), int)
+            groups[order] = np.arange(len(remaining)) % INTRO_GROUPS
+            bands = (remaining[:, 1] * BANDS // GRID_H).clip(0, BANDS - 1)
+            parts.append('<g class="moving">')
+            for band in range(BANDS):
+                dx = int(rng.integers(-28, 29))
+                dy = int(rng.integers(-18, 19))
+                parts.append(
+                    "<g>"
+                    f'<animateTransform attributeName="transform" type="translate" '
+                    f'values="0 0;0 0;{dx} {dy};{dx} {dy};0 0" keyTimes="{BAND_KEYS}" '
+                    f'begin="{INTRO_SECONDS}s" dur="{CYCLE}s" repeatCount="indefinite"/>'
+                    f'<animate attributeName="opacity" values="1;1;0;0;1" keyTimes="{BAND_KEYS}" '
+                    f'begin="{INTRO_SECONDS}s" dur="{CYCLE}s" repeatCount="indefinite"/>'
+                )
+                for group in range(INTRO_GROUPS):
+                    cohort = remaining[(bands == band) & (groups == group)]
+                    if len(cohort) == 0:
+                        continue
+                    begin = group * 2 / INTRO_GROUPS
+                    parts.append(
+                        f'<path d="{dot_path(cohort)}" opacity="0">'
+                        f'<animate attributeName="opacity" from="0" to="1" begin="{begin:.3f}s" '
+                        f'dur="1.2s" fill="freeze"/></path>'
+                    )
+                parts.append("</g>")
+            parts.append("</g>")
+        still_points = remaining if len(remaining) else start
+        parts.append(f'<path class="still" d="{dot_path(still_points)}"/>')
         parts.append('<g class="moving">')
-        for b in range(94):
-            dx=int(rng.integers(-28,29)); dy=int(rng.integers(-18,19)); parts.append(f'<g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;{dx} {dy};{dx} {dy};0 0" keyTimes="0;0.2112676;0.3028169;0.9084507;1" begin="3.2s" dur="14.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.2112676;0.3028169;0.9084507;1" begin="3.2s" dur="14.2s" repeatCount="indefinite"/>')
-            for j in range(60):
-                q=remaining[(bands==b)&(groups==j)]
-                if len(q):parts.append(f'<path d="{path(q)}" opacity="0"><animate attributeName="opacity" from="0" to="1" begin="{j*2/60:.3f}s" dur="1.2s" fill="freeze"/></path>')
-            parts.append('</g>')
-        parts.append('</g>')
-    parts.append(f'<path class="still" d="{path(remaining if len(remaining) else start)}"/>')
-    parts.append('<g class="moving">')
-    for i in range(750):
-        x,y=start[i]; vx=';'.join(str(int(s[i,0])) for s in states); vy=';'.join(str(int(s[i,1])) for s in states)
-        parts.append(f'<rect x="{x}" y="{y}" width="1.5" height="1.5" opacity="{0 if len(remaining) else 1}"><animate attributeName="x" values="{vx}" keyTimes="{kt}" begin="3.2s" dur="14.2s" repeatCount="indefinite"/><animate attributeName="y" values="{vy}" keyTimes="{kt}" begin="3.2s" dur="14.2s" repeatCount="indefinite"/>'+ (f'<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.2112676;0.3028169;0.9084507;1" begin="3.2s" dur="14.2s" repeatCount="indefinite"/>' if len(remaining) else '')+'</rect>')
-    parts += ['</g></g>',text(48,526,'MIGUEL ALVARES VITORINO',23,ink,700),text(48,551,'Full-Stack Developer | Frontend &amp; Web',15,muted),text(490,111,'$ whoami',19,accent),text(490,149,'Miguel Alvares Vitorino',32,ink,700),text(490,180,'Full-Stack Developer | Frontend &amp; Web',20,muted),text(490,218,'Franca, Brasil  /  Ensino Médio Completo',17,muted),text(490,259,'$ stack --list',19,accent)]
-    for i,(label,value) in enumerate([('TOOLCHAIN','VS Code · Git · GitHub · Docker · Cursor · npm'),('LANGUAGES','JavaScript · TypeScript · Java · SQL'),('FRONTEND','React · Next.js · Tailwind CSS · HTML5/CSS3'),('BACKEND','Node.js · REST APIs'),('DATABASE','PostgreSQL · Firebase'),('INFRA','Docker · Coolify · Firebase · Vercel · CI/CD')]):
-        y=296+i*36; parts.extend([text(490,y,label,15,accent,700),text(625,y,value,16,ink)])
-    parts += [f'<path d="M490 505H1140" stroke="{line}"/>',text(490,542,'$ status',18,accent),text(490,570,'Building + Developing + Shipping',21,ink,700),'</svg>']; (A/f'{theme}.svg').write_text(''.join(parts))
+
+        def coordinate(value: float) -> str:
+            if offset == 0:
+                return str(int(value))
+            return f"{float(value) + offset:.2f}"
+
+        for index in range(PARTICLES):
+            x = coordinate(start[index, 0])
+            y = coordinate(start[index, 1])
+            vx = ";".join(coordinate(state[index, 0]) for state in states)
+            vy = ";".join(coordinate(state[index, 1]) for state in states)
+            opacity = 0 if len(remaining) else 1
+            fade = ""
+            if len(remaining):
+                fade = (
+                    f'<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="{BAND_KEYS}" '
+                    f'begin="{INTRO_SECONDS}s" dur="{CYCLE}s" repeatCount="indefinite"/>'
+                )
+            parts.append(
+                f'<rect x="{x}" y="{y}" width="{size}" height="{size}" opacity="{opacity}">'
+                f'<animate attributeName="x" values="{vx}" keyTimes="{key_times}" '
+                f'begin="{INTRO_SECONDS}s" dur="{CYCLE}s" repeatCount="indefinite"/>'
+                f'<animate attributeName="y" values="{vy}" keyTimes="{key_times}" '
+                f'begin="{INTRO_SECONDS}s" dur="{CYCLE}s" repeatCount="indefinite"/>'
+                f"{fade}</rect>"
+            )
+        parts += [
+            "</g></g>",
+            text(48, 526, "MIGUEL ALVARES VITORINO", 23, palette["ink"], 700),
+            text(48, 551, "Full-Stack Developer | Frontend &amp; Web", 15, palette["muted"]),
+            text(490, 111, "$ whoami", 19, palette["accent"]),
+            text(490, 149, "Miguel Alvares Vitorino", 32, palette["ink"], 700),
+            text(490, 180, "Full-Stack Developer | Frontend &amp; Web", 20, palette["muted"]),
+            text(490, 218, "Franca, Brasil  /  Ensino Médio Completo", 17, palette["muted"]),
+            text(490, 259, "$ stack --list", 19, palette["accent"]),
+        ]
+        rows = (
+            ("TOOLCHAIN", "VS Code · Git · GitHub · Docker · Cursor · npm"),
+            ("LANGUAGES", "JavaScript · TypeScript · Java · SQL"),
+            ("FRONTEND", "React · Next.js · Tailwind CSS · HTML5/CSS3"),
+            ("BACKEND", "Node.js · REST APIs"),
+            ("DATABASE", "PostgreSQL · Firebase"),
+            ("INFRA", "Docker · Coolify · Firebase · Vercel · CI/CD"),
+        )
+        for index, (label, value) in enumerate(rows):
+            y = 296 + index * 36
+            parts.extend((text(490, y, label, 15, palette["accent"], 700), text(625, y, value, 16, palette["ink"])))
+        parts += [
+            f'<path d="M490 505H1140" stroke="{palette["line"]}"/>',
+            text(490, 542, "$ status", 18, palette["accent"]),
+            text(490, 570, "Building + Developing + Shipping", 21, palette["ink"], 700),
+            "</svg>",
+        ]
+        destination = out_dir / f"{theme_name}.svg"
+        temporary = destination.with_suffix(".svg.tmp")
+        temporary.write_text("".join(parts))
+        validate_banner(temporary)
+        os.replace(temporary, destination)
+        counts[theme_name] = int(mask.sum()) if mask is not None else 0
+    return counts
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--photo", type=Path)
+    parser.add_argument("--mask", type=Path)
+    parser.add_argument("--crop", nargs=4, type=int)
+    parser.add_argument("--out", type=Path, default=ASSETS)
+    args = parser.parse_args()
+    crop = tuple(args.crop) if args.crop else None
+    counts = build(args.photo, args.mask, crop, args.out)
+    print("dots", counts)
+
+
+if __name__ == "__main__":
+    main()
