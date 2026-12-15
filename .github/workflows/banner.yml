@@ -1,0 +1,28 @@
+name: Generate banners
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  banner:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: |
+          if [ ! -f assets/portrait.jpg ]; then
+            curl --fail --location --retry 3 'https://avatars.githubusercontent.com/u/178334620?s=1024&v=4' -o /tmp/portrait.jpg
+            python scripts/banner.py --photo /tmp/portrait.jpg
+          elif [ -f assets/portrait-mask.png ]; then
+            python scripts/banner.py --photo assets/portrait.jpg --mask assets/portrait-mask.png
+          else
+            python scripts/banner.py --photo assets/portrait.jpg
+          fi
+      - run: |
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/dark.svg assets/light.svg
+          git diff --cached --quiet || (git commit -m 'chore: regenerate profile banners' && git push)
