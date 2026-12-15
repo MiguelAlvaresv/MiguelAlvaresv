@@ -1,94 +1,62 @@
-# 👨🏻‍💻 Miguel Alvares Vitorino
+<div align="center">
 
-**`Desenvolvedor Full Stack | Frontend & Web`**
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/light.svg">
+  <img src="assets/light.svg" width="100%" alt="Miguel Alvares Vitorino — developer profile">
+</picture>
 
-Sou desenvolvedor de software com foco na criação de aplicações web, desenvolvimento de sistemas e integração de tecnologias. Trabalho com desenvolvimento Frontend e Backend, integração de APIs, gerenciamento de bancos de dados e infraestrutura.
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A101F?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NDggNTEyIj48IS0tISBGb250IEF3ZXNvbWUgRnJlZSA2LjcuMiBieSBAZm9udGF3ZXNvbWUgLSBodHRwczovL2ZvbnRhd2Vzb21lLmNvbSBMaWNlbnNlIC0gaHR0cHM6Ly9mb250YXdlc29tZS5jb20vbGljZW5zZS9mcmVlIChJY29uczogQ0MgQlkgNC4wLCBGb250czogU0lMIE9GTCAxLjEsIENvZGU6IE1JVCBMaWNlbnNlKSBDb3B5cmlnaHQgMjAyNCBGb250aWNvbnMsIEluYy4gLS0%2BPHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0xMDAuMjggNDQ4SDcuNFYxNDguOWg5Mi44OHpNNTMuNzkgMTA4LjFDMjQuMDkgMTA4LjEgMCA4My41IDAgNTMuOGE1My43OSA1My43OSAwIDAgMSAxMDcuNTggMGMwIDI5LjctMjQuMSA1NC4zLTUzLjc5IDU0LjN6TTQ0Ny45IDQ0OGgtOTIuNjhWMzAyLjRjMC0zNC43LS43LTc5LjItNDguMjktNzkuMi00OC4yOSAwLTU1LjY5IDM3LjctNTUuNjkgNzYuN1Y0NDhoLTkyLjc4VjE0OC45aDg5LjA4djQwLjhoMS4zYzEyLjQtMjMuNSA0Mi42OS00OC4zIDg3Ljg4LTQ4LjMgOTQgMCAxMTEuMjggNjEuOSAxMTEuMjggMTQyLjNWNDQ4eiIvPjwvc3ZnPg%3D%3D)](https://br.linkedin.com/in/miguel-alvares-dev)
 
-Atualmente, participo do desenvolvimento de soluções na [**Up Web Studio**](https://upwebstudio.com.br/), trabalhando na construção de aplicações e sistemas que buscam resolver problemas reais por meio da tecnologia.
+</div>
 
-Tenho interesse em arquitetura de software, integração de sistemas, otimização de processos e desenvolvimento de soluções eficientes e escaláveis.
+## Tech stack
 
-<p align="left">
-  <a href="https://github.com/MiguelAlvaresv?tab=followers">
-    <img src="https://custom-icon-badges.demolab.com/github/followers/MiguelAlvaresv?color=236ad3&labelColor=1155ba&style=for-the-badge&logo=github&label=Seguidores&logoColor=white" alt="Seguidores"/>
-  </a>
-  <a href="https://github.com/MiguelAlvaresv?tab=repositories&sort=stargazers">
-    <img src="https://custom-icon-badges.demolab.com/github/stars/MiguelAlvaresv?color=55960c&style=for-the-badge&labelColor=488207&logo=star&label=Estrelas" alt="Estrelas"/>
-  </a>
-</p>
+**Toolchain** · VS Code · Git · GitHub · Docker · Cursor · Node.js · npm
 
----
+**Languages** · JavaScript · TypeScript · Java · SQL
 
-### 🚀 Áreas de atuação
+**Frontend** · React · Next.js · Tailwind CSS · HTML5 · CSS3
 
-- **Frontend:** desenvolvimento de interfaces modernas, responsivas e intuitivas.
-- **Backend:** desenvolvimento de funcionalidades, regras de negócio e serviços.
-- **APIs REST:** integração e comunicação entre aplicações e serviços externos.
-- **Banco de dados:** estruturação, gerenciamento e manipulação de dados.
-- **Infraestrutura:** containerização, deploy e gerenciamento de aplicações.
-- **Integrações:** conexão entre sistemas e automação de processos.
+**Backend** · Node.js · REST APIs
 
----
+**Database** · PostgreSQL · Firebase
 
-### 🤖 Linguagens e Tecnologias
+**Infrastructure** · Docker · Coolify · Firebase · Vercel · GitHub Actions
 
-<p align="left">
-  <img align="center" alt="HTML5" title="HTML5" width="35" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg"/>
-  <img align="center" alt="CSS3" title="CSS3" width="35" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg"/>
-  <img align="center" alt="JavaScript" title="JavaScript" width="35" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg"/>
-  <img align="center" alt="TypeScript" title="TypeScript" width="35" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg"/>
-  <img align="center" alt="React" title="React" width="35" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg"/>
-  <img align="center" alt="Next.js" title="Next.js" width="35" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nextjs/nextjs-original.svg"/>
-  <img align="center" alt="Tailwind CSS" title="Tailwind CSS" width="35" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg"/>
-  <img align="center" alt="Node.js" title="Node.js" width="35" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg"/>
-  <img align="center" alt="Java" title="Java" width="35" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/java/java-original.svg"/>
-  <img align="center" alt="PostgreSQL" title="PostgreSQL" width="35" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg"/>
-  <img align="center" alt="Firebase" title="Firebase" width="35" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/firebase/firebase-original.svg"/>
-  <img align="center" alt="Git" title="Git" width="35" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg"/>
-  <img align="center" alt="GitHub" title="GitHub" width="35" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg"/>
-  <img align="center" alt="Docker" title="Docker" width="35" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg"/>
-  <img align="center" alt="Linux" title="Linux" width="35" src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/linux/linux-original.svg"/>
-</p>
+## GitHub activity
 
----
+<div align="center">
 
-### 💻 Projetos em destaque
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://streak-stats.demolab.com/?user=MiguelAlvaresv&theme=transparent&background=0A101F&ring=68E3CE&fire=68E3CE&currStreakNum=E5EEF8&sideNums=E5EEF8&dates=95A8BF&currStreakLabel=68E3CE&sideLabels=E5EEF8">
+  <source media="(prefers-color-scheme: light)" srcset="https://streak-stats.demolab.com/?user=MiguelAlvaresv&theme=default&ring=087C72&fire=087C72">
+  <img src="https://streak-stats.demolab.com/?user=MiguelAlvaresv&theme=default&ring=087C72&fire=087C72" width="100%" alt="Contribution streak">
+</picture>
 
-Confira meus projetos, aplicações e experimentos de desenvolvimento:
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/stats-light.svg">
+  <img src="assets/stats-light.svg" width="49%" alt="GitHub stats">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/langs-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/langs-light.svg">
+  <img src="assets/langs-light.svg" width="49%" alt="Top languages">
+</picture>
 
-<p align="left">
-  <a href="https://github.com/MiguelAlvaresv?tab=repositories">
-    <img src="https://img.shields.io/badge/Meus_Projetos-18181B?style=for-the-badge&logo=github&logoColor=white" alt="Projetos GitHub"/>
-  </a>
-</p>
+</div>
 
----
+## Contribution snake
 
-### 📊 Estatísticas
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MiguelAlvaresv/MiguelAlvaresv/output/snake-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/MiguelAlvaresv/MiguelAlvaresv/output/snake-light.svg">
+  <img src="https://raw.githubusercontent.com/MiguelAlvaresv/MiguelAlvaresv/output/snake-light.svg" width="100%" alt="Contribution snake">
+</picture>
 
-<p align="center">
-  <img height="180" src="https://github-readme-stats.vercel.app/api?username=MiguelAlvaresv&show_icons=true&theme=tokyonight&include_all_commits=true&locale=pt-br" alt="Estatísticas do GitHub"/>
-  <img height="180" src="https://github-readme-stats.vercel.app/api/top-langs/?username=MiguelAlvaresv&theme=tokyonight&layout=compact&custom_title=Tecnologias&langs_count=9" alt="Tecnologias mais utilizadas"/>
-</p>
+<div align="center">
 
----
+**Building + Developing + Shipping**
 
-### 🌐 Conecte-se comigo
-
-<p align="left">
-  <a href="https://github.com/MiguelAlvaresv" target="_blank">
-    <img src="https://img.shields.io/badge/GitHub-18181B?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"/>
-  </a>
-  <a href="https://br.linkedin.com/in/miguel-alvares-dev" target="_blank">
-    <img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn"/>
-  </a>
-  <a href="https://upwebstudio.com.br/" target="_blank">
-    <img src="https://img.shields.io/badge/Up_Web_Studio-80C238?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Up Web Studio"/>
-  </a>
-</p>
-
----
-
-<p align="center">
-  <i>Transformando ideias em soluções através da tecnologia.</i>
-</p>
+</div>

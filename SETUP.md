@@ -1,0 +1,9 @@
+# Setup
+
+Copy these files into the root of MiguelAlvaresv/MiguelAlvaresv on main, preserving .github. Review changes before committing. In GitHub Actions, run Generate banners, Refresh profile stats and Contribution snake manually once. The output branch will be created by the snake workflow. Allow Actions to write repository contents if repository policy permits. No PAT needed for public statistics. The streak card intentionally uses the requested external Demolab service; other statistics are generated locally by Actions and stored in the repository. The snake is absent until the first successful run. No unspecified social links are included.
+
+## Portrait
+The supplied SVGs are logo-only previews because the avatar could not be downloaded during packaging. The banner workflow downloads the public GitHub avatar. Prefer a high-resolution head-and-shoulders photo at assets/portrait.jpg. Optional assets/portrait-mask.png is a same-size white-foreground/black-background segmentation mask. Inspect both themes after generation; automatic GrabCut is not guaranteed to isolate hair or shoulders accurately. For manual crop: `python scripts/banner.py --photo assets/portrait.jpg --crop LEFT TOP RIGHT BOTTOM --mask assets/portrait-mask.png`. Install dependencies with `python -m pip install -r requirements.txt`. Dot count is image-dependent, not fixed at 16k. SVG motion uses SMIL and reduced-motion CSS; rendering depends on client support. Font Awesome Free brand SVGs are used as tracing sources (CC BY 4.0, https://fontawesome.com/license/free); the > glyph is rasterized from DejaVu Sans Mono. Logos are trademarks of their owners.
+
+## Local preview
+Open assets/dark.svg or assets/light.svg in a browser. GitHub's image proxy may cache older versions. Workflows have not been executed against your repository by the author of this package.
