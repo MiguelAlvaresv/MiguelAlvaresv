@@ -25,37 +25,29 @@ Tenho interesse em arquitetura de software, otimização de processos e desenvol
 
 #### 🎨 Frontend
 
-\<p align="left">   \<img src="[https://skillicons.dev/icons?i=html,css,js,ts,react,nextjs,tailwind](https://skillicons.dev/icons?i=html,css,js,ts,react,nextjs,tailwind)" /> \</p>
+![Frontend](https://skillicons.dev/icons?i=html,css,js,ts,react,nextjs,tailwind)
 
 #### ⚙️ Backend e APIs
 
-\<p align="left">
-&#x20; \<img src="[https://skillicons.dev/icons?i=nodejs,java](https://skillicons.dev/icons?i=nodejs,java)" />
-&#x20; \<img src="[https://img.shields.io/badge/REST%20API-18181B?style=for-the-badge&logo=fastapi&logoColor=white](https://img.shields.io/badge/REST%20API-18181B?style=for-the-badge\&logo=fastapi\&logoColor=white)" />
-\</p>
+![Backend](https://skillicons.dev/icons?i=nodejs,java)
+
+![REST API](https://img.shields.io/badge/REST%20API-18181B?style=for-the-badge&logo=fastapi&logoColor=white)
 
 #### 🗄️ Banco de Dados
 
-\<p align="left">
-&#x20; \<img src="[https://skillicons.dev/icons?i=postgres,firebase](https://skillicons.dev/icons?i=postgres,firebase)" />
-\</p>
+![Database](https://skillicons.dev/icons?i=postgres,firebase)
 
 #### 🖥️ Ferramentas e Infraestrutura
 
-\<p align="left">
-&#x20; \<img src="[https://skillicons.dev/icons?i=git,github,linux,docker](https://skillicons.dev/icons?i=git,github,linux,docker)" />
-&#x20; \<img src="[https://img.shields.io/badge/Coolify-18181B?style=for-the-badge&logo=coolify&logoColor=white](https://img.shields.io/badge/Coolify-18181B?style=for-the-badge\&logo=coolify\&logoColor=white)" />
-\</p>
+![Tools](https://skillicons.dev/icons?i=git,github,linux,docker)
 
----
+![Coolify](https://img.shields.io/badge/Coolify-18181B?style=for-the-badge&logo=coolify&logoColor=white)
 
 ### 📊 GitHub Analytics
 
-\<p align="center">   \<img height="180em" src="[https://github-readme-stats.vercel.app/api?username=SEU_USUARIO&show_icons=true&theme=tokyonight&include_all_commits=true&locale=pt-br](https://github-readme-stats.vercel.app/api?username=SEU_USUARIO\&show_icons=true\&theme=tokyonight\&include_all_commits=true\&locale=pt-br)"/>   \<img height="180em" src="[https://github-readme-stats.vercel.app/api/top-langs/?username=SEU_USUARIO&layout=compact&theme=tokyonight&langs_count=8&locale=pt-br](https://github-readme-stats.vercel.app/api/top-langs/?username=SEU_USUARIO\&layout=compact\&theme=tokyonight\&langs_count=8\&locale=pt-br)"/> \</p>
+![GitHub Stats](https://github-readme-stats.vercel.app/api?username=MiguelAlvaresv&show_icons=true&theme=tokyonight&include_all_commits=true&locale=pt-br)
 
-\<p align="center">   \<img width="95%" src="[https://github-readme-streak-stats.herokuapp.com/?user=SEU_USUARIO&theme=tokyonight](https://github-readme-streak-stats.herokuapp.com/?user=SEU_USUARIO\&theme=tokyonight)"/> \</p>
-
----
+![Top Languages](https://github-readme-stats.vercel.app/api/top-langs/?username=MiguelAlvaresv&layout=compact&theme=tokyonight&langs_count=8&locale=pt-br)
 
 ### 🌐 Conecte-se comigo
 
